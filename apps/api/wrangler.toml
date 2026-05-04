@@ -1,0 +1,17 @@
+name = "nemesis-api"
+main = "src/index.ts"
+compatibility_date = "2026-04-27"
+
+[assets]
+directory = "../../frontend"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[r2_buckets]]
+binding = "GEO_BUCKET"
+bucket_name = "nemesis-geo"
+
+[vars]
+GEO_PREFIX = "geo"
+GEO_FORMAT = "geojson"
+GEO_ENCODING = "gzip"

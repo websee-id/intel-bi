@@ -1,5 +1,8 @@
 # Dependencies
 **/node_modules/
+apps/api/dist/
+.wrangler/
+apps/api/.dev.vars
 
 # Local runtime data (SQLite)
 backend/data/

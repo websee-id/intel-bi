@@ -3,36 +3,181 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Audit Pengadaan Kab/Kota - LKPP 2026</title>
+<title>Analisis Peluang Pengadaan</title>
 <link rel="icon" href="data:,"/>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css"/>
-<link rel="stylesheet" href="assets/css/styles.css?v=2"/>
+<link rel="stylesheet" href="assets/css/styles.css"/>
 <script defer src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
 <script defer src="assets/js/map.js"></script>
 <script defer src="assets/js/app.js"></script>
 </head>
 <body>
-<div class="hdr">
-<div class="hdr-l"><div class="logo">AUD</div><div class="hdr-t"><h1>Audit Pengadaan per Kab/Kota</h1><span>Artifact hasil analyze &middot; LKPP / SiRUP &middot; Tahun Anggaran 2026</span></div></div>
-<div class="hdr-r"><div class="ll"><span class="ldot"></span> LIVE</div><div class="yr">TA 2026</div><button class="mobile-kpi-btn" onclick="document.getElementById('kpi').classList.toggle('open')">📊 KPI</button></div>
+<div class="app-container">
+    <div class="filters-row">
+        <div class="filter-group">
+            <label>Tahun</label>
+            <select><option>2025</option></select>
+        </div>
+        <div class="filter-group">
+            <label>Region (Province / Kabupaten/Kota)</label>
+            <select><option>Semua Region</option></select>
+        </div>
+        <div class="filter-group">
+            <label>Instansi</label>
+            <select><option>Semua Instansi</option></select>
+        </div>
+        <div class="filter-group">
+            <label>Keyword <span class="fw-normal">(paket, instansi, kategori...)</span></label>
+            <div class="input-with-icon">
+                <input type="text" placeholder="Cari keyword...">
+                <svg class="icon-search" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </div>
+        </div>
+        <div class="filter-group">
+            <label>Budget Range (Rp)</label>
+            <div class="range-slider-container">
+                <input type="range" min="0" max="50000000000" value="50000000000" class="slider">
+                <div class="range-labels">
+                    <span>0</span>
+                    <span>50.000.000.000</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        <span>Kata kunci include: laptop, komputer, pc, server, prosesor; exclude: perjalanan dinas, atk, makanan, rapat</span>
+    </div>
+
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-icon icon-blue">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 8V21H3V8"></path><path d="M23 3H1V8H23V3Z"></path><path d="M10 12H14"></path></svg>
+            </div>
+            <div class="kpi-data">
+                <div class="kpi-label">Total Budget (Rp)</div>
+                <div class="kpi-value">12.754.860.000</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon icon-blue">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+            </div>
+            <div class="kpi-data">
+                <div class="kpi-label">Total Packages</div>
+                <div class="kpi-value">1.248</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon icon-blue">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="9" y1="22" x2="15" y2="22"></line><line x1="9" y1="6" x2="9.01" y2="6"></line><line x1="15" y1="6" x2="15.01" y2="6"></line><line x1="9" y1="10" x2="9.01" y2="10"></line><line x1="15" y1="10" x2="15.01" y2="10"></line><line x1="9" y1="14" x2="9.01" y2="14"></line><line x1="15" y1="14" x2="15.01" y2="14"></line></svg>
+            </div>
+            <div class="kpi-data">
+                <div class="kpi-label">Total Institutions</div>
+                <div class="kpi-value">356</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="card map-card">
+            <div class="card-header">
+                <h2>Sebaran Peluang Pengadaan per Wilayah</h2>
+            </div>
+            <div class="map-legend">
+                <span>Potensi Budget (Rp)</span>
+                <span class="legend-item"><span class="dot dot-red"></span> > 100 M</span>
+                <span class="legend-item"><span class="dot dot-orange"></span> 10 - 100 M</span>
+                <span class="legend-item"><span class="dot dot-yellow"></span> 1 - 10 M</span>
+                <span class="legend-item"><span class="dot dot-green"></span> < 1 M</span>
+            </div>
+            <div id="map" class="map-container"></div>
+        </div>
+        <div class="card regions-card">
+            <div class="card-header flex-between">
+                <h2>Top Regions by Budget</h2>
+                <a href="#" class="link-view-all">Lihat semua</a>
+            </div>
+            <div class="search-box">
+                <input type="text" placeholder="Cari provinsi, kabupaten/kota...">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </div>
+            <div class="regions-list-header">
+                <div class="col-num">#</div>
+                <div class="col-name">Wilayah</div>
+                <div class="col-val">Budget (Rp)</div>
+            </div>
+            <div class="regions-list" id="top-regions-list">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-grid">
+        <div class="card institutions-card">
+            <div class="card-header">
+                <h2>Top 10 Institutions by Budget</h2>
+            </div>
+            <div class="institutions-chart" id="top-institutions-chart">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+    </div>
+
+    <div class="card table-card">
+        <div class="table-header-controls">
+            <h2>Procurement Opportunities</h2>
+            <div class="input-with-icon search-table">
+                <input type="text" placeholder="Cari nama paket, instansi, atau kode RUP...">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </div>
+            <div class="flex-spacer"></div>
+            <div class="sort-control">
+                <label>Sort by:</label>
+                <select><option>Budget (Rp)</option></select>
+            </div>
+            <div class="pagination">
+                <button class="active">1</button>
+                <button>2</button>
+                <button>3</button>
+                <span>...</span>
+                <button>125</button>
+                <select><option>10 / page</option></select>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th width="40"></th>
+                        <th>Kode RUP</th>
+                        <th>Nama Paket</th>
+                        <th>Instansi</th>
+                        <th>Tahun</th>
+                        <th>Budget (Rp) &darr;</th>
+                        <th>Keyword Match</th>
+                        <th>Category</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="opportunities-table-body">
+                    <!-- Rendered by JS -->
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer">
+            <div class="table-info">Menampilkan 1 sampai 10 dari 1.248 data</div>
+            <div class="pagination">
+                <button class="active">1</button>
+                <button>2</button>
+                <button>3</button>
+                <span>...</span>
+                <button>125</button>
+                <button class="next">&gt;</button>
+            </div>
+        </div>
+    </div>
 </div>
-<div class="kpi-backdrop" onclick="document.getElementById('kpi').classList.remove('open')"></div>
-<div class="kpi" id="kpi"></div>
-<div class="ml">
-<div class="mc">
-<div id="map"></div>
-<div class="moc" id="mf"></div>
-<div class="mlb" id="legend-container">
-<button class="legend-btn" onclick="document.getElementById('legend-container').classList.toggle('open')">ℹ️ Legenda</button>
-<div class="legend-content" id="legend"></div>
-</div>
-</div>
-<div class="sb" id="sidebar">
-<div class="sb-handle" onclick="document.getElementById('sidebar').classList.toggle('expanded')"></div>
-<div class="sbh"><div class="sbt" id="tabs"></div></div>
-<div class="sbc" id="sbc"></div>
-</div>
-</div>
-<div class="modal-overlay" id="rupModal"><div class="modal"><div class="modal-top" id="modalTop"></div><div class="modal-body" id="modalBody"></div><div class="modal-footer">Map memakai agregasi penuh untuk paket multi-lokasi &middot; KPI nasional tidak menduplikasi paket multi-lokasi</div></div></div>
 </body>
 </html>

@@ -30,20 +30,67 @@ Stay tuned.
 ### Model
 Stay tuned
 
-### 1. Prepare the Database
+## Cloudflare/Neon API
 
-Download and unzip the raw dataset, then convert it to SQLite:
+The new lightweight API lives in `apps/api`.
 
-```bash
-# Convert raw jsonl data / sql data
+Runtime split:
 
-# Place the resulting .SQL file at the expected path:
-mv dashboard.sqlite backend/data/dashboard.sqlite
-
-
+```txt
+Cloudflare Worker + Hono -> API
+Neon Postgres            -> tabular data, metrics, package pagination
+Cloudflare R2            -> map geometry chunks
+Frontend static files    -> MapLibre UI
 ```
 
-The backend expects the database at `backend/data/dashboard.sqlite`.
+The important rule is that `/api/bootstrap` does not include GeoJSON. Geometry is loaded separately from R2:
+
+```txt
+GET /api/geo/provinces
+GET /api/geo/regions?provinceKey=<provinceKey>
+```
+
+The frontend is province-first in production: it loads `geo/provinces.geojson` initially, then loads one province's kab/kota chunk only after a province is selected. It does not request every `geo/regions/*.geojson` chunk on first load.
+
+Set up the API:
+
+```bash
+cd apps/api
+npm install
+psql "$DATABASE_URL" -f schema.sql
+npm test
+npm run typecheck
+npm run dev
+```
+
+Required Worker bindings:
+
+```txt
+DATABASE_URL=postgres://...
+GEO_BUCKET=<R2 bucket binding>
+GEO_PREFIX=geo
+GEO_FORMAT=geojson
+```
+
+Default R2 object keys:
+
+```txt
+geo/provinces.geojson
+geo/regions/jawa-barat.geojson
+geo/regions/jawa-timur.geojson
+```
+
+## Legacy SQLite Backend
+
+The old Express/SQLite backend remains under `backend/` for local reference and migration.
+
+### 1. Prepare the Database
+
+Download and unzip the raw dataset, then convert it to SQLite and place it at:
+
+```bash
+mv dashboard.sqlite backend/data/dashboard.sqlite
+```
 
 ### 2. Run the Application
 
@@ -65,7 +112,7 @@ python3 -m http.server 8080
 
 Then open `http://127.0.0.1:8080` in your browser.
 
-The frontend is preconfigured to call the backend at `http://127.0.0.1:3000/api`.
+For the new Worker API, the frontend defaults to `http://127.0.0.1:8787/api` on localhost. Override with `window.DASHBOARD_API_BASE_URL` if needed.
 
 ## Notes
 
